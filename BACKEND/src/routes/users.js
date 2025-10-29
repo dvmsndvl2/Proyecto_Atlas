@@ -3,7 +3,7 @@ const { pool } = require("../db");
 const validate = require("../middleware/validate");
 const { createUserSchema, updateUserSchema } = require("../validations/users");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
-const { requireCompanyUser } = require("../utils/routeHelpers");
+const { requireCompanyUser, logAudit, sendServerError } = require("../utils/routeHelpers");
 
 const router = express.Router();
 
@@ -195,6 +195,9 @@ router.put("/:id", validate(updateUserSchema), async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   try {
+    await pool.query("DELETE FROM empresa_usuarios WHERE usuario_id = $1", [
+      req.params.id,
+    ]);
     const result = await pool.query(
       "DELETE FROM usuarios WHERE id=$1 RETURNING *",
       [req.params.id]

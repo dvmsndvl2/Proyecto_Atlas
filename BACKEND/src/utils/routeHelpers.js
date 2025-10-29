@@ -36,8 +36,30 @@ function sendServerError(res, err, message) {
   });
 }
 
+/**
+ * Middleware que exige usuario autenticado con empresa y alguno de los roles permitidos.
+ * Retorna 401 si no está autenticado o 403 si su rol no tiene permisos.
+ */
+function requireRoles(...allowedRoles) {
+  const normalizedAllowed = allowedRoles.map((r) => r.toLowerCase());
+  return (req, res, next) => {
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
+    const userRole = (authUser.rolNombre || "").toLowerCase();
+    if (!normalizedAllowed.includes(userRole)) {
+      return res.status(403).json({
+        error: "Acceso denegado",
+        glosa: "No tienes permisos para realizar esta operación",
+      });
+    }
+    req.authUser = authUser;
+    next();
+  };
+}
+
 module.exports = {
   requireCompanyUser,
+  requireRoles,
   logAudit,
   sendServerError,
 };

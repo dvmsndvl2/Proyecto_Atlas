@@ -3,7 +3,7 @@ const { pool } = require("../db");
 const validate = require("../middleware/validate");
 const { clienteSchema } = require("../validations/clients");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
-const { requireCompanyUser } = require("../utils/routeHelpers");
+const { requireCompanyUser, requireRoles, logAudit, sendServerError } = require("../utils/routeHelpers");
 const router = express.Router();
 
 const CLIENT_FIELD_NAMES = [
@@ -41,7 +41,7 @@ function extractClientParams(body) {
   });
 }
 
-router.post("/", validate(clienteSchema), async (req, res) => {
+router.post("/", requireRoles("administrador"), validate(clienteSchema), async (req, res) => {
   try {
     const authUser = requireCompanyUser(req, res);
     if (!authUser) return;
@@ -114,7 +114,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.put("/:id", validate(clienteSchema), async (req, res) => {
+router.put("/:id", requireRoles("administrador"), validate(clienteSchema), async (req, res) => {
   try {
     const authUser = requireCompanyUser(req, res);
     if (!authUser) return;
@@ -140,7 +140,7 @@ router.put("/:id", validate(clienteSchema), async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireRoles("administrador"), async (req, res) => {
   try {
     const authUser = requireCompanyUser(req, res);
     if (!authUser) return;

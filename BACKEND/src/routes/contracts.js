@@ -8,13 +8,13 @@ const validate = require("../middleware/validate");
 const { createContractSchema, updateContractSchema } = require("../validations/contracts");
 const { countExpiringContracts, getCompanyBaseMetrics } = require("../utils/metricsHelper");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
-const { requireCompanyUser } = require("../utils/routeHelpers");
+const { requireCompanyUser, requireRoles, logAudit, sendServerError } = require("../utils/routeHelpers");
 
 const router = express.Router();
 const storage = multer.memoryStorage();
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } }); // 5MB por archivo
 
-router.post("/", upload.array("files", 10), validate(createContractSchema), async (req, res) => {
+router.post("/", requireRoles("administrador"), upload.array("files", 10), validate(createContractSchema), async (req, res) => {
   const {
     cliente_id,
     titulo,

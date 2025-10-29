@@ -6,7 +6,7 @@ const {
   updateEmpresaUsuarioSchema,
 } = require("../validations/empresa_usuarios");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
-const { requireCompanyUser } = require("../utils/routeHelpers");
+const { requireCompanyUser, logAudit, sendServerError } = require("../utils/routeHelpers");
 
 const router = express.Router();
 
