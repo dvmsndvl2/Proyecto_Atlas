@@ -24,7 +24,6 @@ import { toast } from "sonner";
 import { useFormik } from "formik";
 import { clienteSchema } from "../../validations/clients";
 import { formatRut, RutFormat } from "@fdograph/rut-utilities";
-import { formatRut, RutFormat } from "@fdograph/rut-utilities";
 
 export default function ClienteForm() {
   const { id } = useParams();
