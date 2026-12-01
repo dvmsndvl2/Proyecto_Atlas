@@ -1,6 +1,7 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const { pool } = require("../db");
+const { getCompanyBaseMetrics } = require("../utils/metricsHelper");
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "inseguro";
 
@@ -103,49 +104,12 @@ router.get("/", async (req, res) => {
       };
     });
 
-    const totalUsuariosResult = await pool.query(
-      "SELECT COUNT(*) as total FROM empresa_usuarios WHERE empresa_id = $1",
-      [empresaId]
-    );
-    const totalUsuarios = Number.parseInt(totalUsuariosResult.rows[0].total, 10);
-
-    const totalClientesResult = await pool.query(
-      "SELECT COUNT(*) as total FROM clientes WHERE empresa_id = $1",
-      [empresaId]
-    );
-    const totalClientes = Number.parseInt(totalClientesResult.rows[0].total, 10);
-
-    const contratos15DiasResult = await pool.query(
-      `SELECT COUNT(*) as total 
-       FROM contratos c
-       INNER JOIN clientes cl ON cl.id = c.cliente_id
-       WHERE cl.empresa_id = $1 
-         AND c.fecha_fin >= $2 
-         AND c.fecha_fin <= $3`,
-      [empresaId, hoyFormateado, fecha15DiasFormateada]
-    );
-    const contratos15Dias = Number.parseInt(contratos15DiasResult.rows[0].total, 10);
-
-    const contratos30DiasResult = await pool.query(
-      `SELECT COUNT(*) as total 
-       FROM contratos c
-       INNER JOIN clientes cl ON cl.id = c.cliente_id
-       WHERE cl.empresa_id = $1 
-         AND c.fecha_fin >= $2 
-         AND c.fecha_fin <= $3`,
-      [empresaId, hoyFormateado, fecha30DiasFormateada]
-    );
-    const contratos30Dias = Number.parseInt(contratos30DiasResult.rows[0].total, 10);
+    const metricas = await getCompanyBaseMetrics(pool, empresaId, hoy);
 
     res.json({
       contratosProximosAVencer,
       contratosVencidos,
-      metricas: {
-        totalUsuarios,
-        totalClientes,
-        contratos15Dias,
-        contratos30Dias,
-      },
+      metricas,
     });
   } catch (err) {
     console.error(err);

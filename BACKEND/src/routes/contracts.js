@@ -7,11 +7,12 @@ const crypto = require("crypto");
 const { pool } = require("../db");
 const validate = require("../middleware/validate");
 const { createContractSchema, updateContractSchema } = require("../validations/contracts");
+const { countExpiringContracts, getCompanyBaseMetrics } = require("../utils/metricsHelper");
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "inseguro";
 const storage = multer.memoryStorage();
-const upload = multer({ storage, limits: { fileSize: 8 * 1024 * 1024 } }); // 8MB por archivo
+const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } }); // 5MB por archivo
 
 function getUserFromAuthHeader(req) {
   const auth = req.headers.authorization || "";
@@ -185,64 +186,12 @@ router.get("/dashboard", async (req, res) => {
 
     const empresaId = authUser.empresaId;
     const hoy = new Date();
-    const hoyFormateado = hoy.toISOString().split("T")[0];
 
-    const fecha7Dias = new Date(hoy);
-    fecha7Dias.setDate(fecha7Dias.getDate() + 7);
-    const fecha7DiasFormateada = fecha7Dias.toISOString().split("T")[0];
-
-    const fecha15Dias = new Date(hoy);
-    fecha15Dias.setDate(fecha15Dias.getDate() + 15);
-    const fecha15DiasFormateada = fecha15Dias.toISOString().split("T")[0];
-
-    const fecha30Dias = new Date(hoy);
-    fecha30Dias.setDate(fecha30Dias.getDate() + 30);
-    const fecha30DiasFormateada = fecha30Dias.toISOString().split("T")[0];
-
-    const totalUsuariosResult = await pool.query(
-      "SELECT COUNT(*) as total FROM empresa_usuarios WHERE empresa_id = $1",
-      [empresaId]
-    );
-    const totalUsuarios = Number.parseInt(totalUsuariosResult.rows[0].total, 10);
-
-    const totalClientesResult = await pool.query(
-      "SELECT COUNT(*) as total FROM clientes WHERE empresa_id = $1",
-      [empresaId]
-    );
-    const totalClientes = Number.parseInt(totalClientesResult.rows[0].total, 10);
-
-    const contratos7DiasResult = await pool.query(
-      `SELECT COUNT(*) as total 
-       FROM contratos c
-       INNER JOIN clientes cl ON cl.id = c.cliente_id
-       WHERE cl.empresa_id = $1 
-         AND c.fecha_fin >= $2 
-         AND c.fecha_fin <= $3`,
-      [empresaId, hoyFormateado, fecha7DiasFormateada]
-    );
-    const contratos7Dias = Number.parseInt(contratos7DiasResult.rows[0].total, 10);
-
-    const contratos15DiasResult = await pool.query(
-      `SELECT COUNT(*) as total 
-       FROM contratos c
-       INNER JOIN clientes cl ON cl.id = c.cliente_id
-       WHERE cl.empresa_id = $1 
-         AND c.fecha_fin >= $2 
-         AND c.fecha_fin <= $3`,
-      [empresaId, hoyFormateado, fecha15DiasFormateada]
-    );
-    const contratos15Dias = Number.parseInt(contratos15DiasResult.rows[0].total, 10);
-
-    const contratos30DiasResult = await pool.query(
-      `SELECT COUNT(*) as total 
-       FROM contratos c
-       INNER JOIN clientes cl ON cl.id = c.cliente_id
-       WHERE cl.empresa_id = $1 
-         AND c.fecha_fin >= $2 
-         AND c.fecha_fin <= $3`,
-      [empresaId, hoyFormateado, fecha30DiasFormateada]
-    );
-    const contratos30Dias = Number.parseInt(contratos30DiasResult.rows[0].total, 10);
+    const [{ totalUsuarios, totalClientes, contratos15Dias, contratos30Dias }, contratos7Dias] =
+      await Promise.all([
+        getCompanyBaseMetrics(pool, empresaId, hoy),
+        countExpiringContracts(pool, empresaId, hoy, 7),
+      ]);
 
     res.json({
       totalUsuarios,
