@@ -73,9 +73,9 @@ export default function ContratoDetalle() {
   };
 
   useEffect(() => {
-    load();
-    loadFiles();
-    loadShareInfo();
+    void load();
+    void loadFiles();
+    void loadShareInfo();
   }, [id]); // eslint-disable-line
 
   const onDelete = async () => {
@@ -102,7 +102,7 @@ export default function ContratoDetalle() {
       setLoading(true);
       await api.delete(`/contratos/${id}/file/${fileId}`);
       toast.success("Archivo eliminado");
-      loadFiles();
+      await loadFiles();
     } catch {
       toast.error("Error al eliminar archivo");
     } finally {
@@ -157,7 +157,7 @@ export default function ContratoDetalle() {
   };
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(shareUrl);
+    void navigator.clipboard.writeText(shareUrl);
     toast.success("Enlace copiado al portapapeles");
   };
 

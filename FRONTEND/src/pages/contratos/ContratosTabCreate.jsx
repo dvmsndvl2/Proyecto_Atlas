@@ -40,7 +40,7 @@ export default function ContratosTabCreate({ onSuccess, onLoad }) {
   const [previewFileName, setPreviewFileName] = useState("");
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       try {
         const { data } = await api.get("/clientes");
         setClientes(data || []);

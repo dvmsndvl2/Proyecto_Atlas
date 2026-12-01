@@ -436,7 +436,7 @@ export default function ClientesTabCreate({ onSuccess, onLoad }) {
               value={formik.values.dia_pago}
               onChange={(e) => {
                 const value = e.target.value;
-                if (value === "" || (parseInt(value, 10) >= 1 && parseInt(value, 10) <= 31)) {
+                if (value === "" || (Number.parseInt(value, 10) >= 1 && Number.parseInt(value, 10) <= 31)) {
                   formik.handleChange(e);
                 }
               }}

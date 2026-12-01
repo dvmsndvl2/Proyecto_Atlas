@@ -9,12 +9,8 @@ ARG VITE_API_URL=http://localhost:4000
 # Copiar archivos de dependencias
 COPY package*.json ./
 
-# Limpiar completamente e instalar dependencias
-# Esto soluciona problemas con dependencias opcionales de rollup y esbuild
-RUN rm -rf node_modules package-lock.json && \
-    npm install && \
-    npm install @rollup/rollup-linux-x64-gnu --save-optional && \
-    npm rebuild esbuild
+# Instalar dependencias usando lockfile sin ejecutar scripts de ciclo de vida
+RUN npm ci --ignore-scripts
 
 # Copiar código fuente
 COPY . .
@@ -22,16 +18,11 @@ COPY . .
 # Establecer variable de entorno para el build
 ENV VITE_API_URL=${VITE_API_URL}
 
-# Reinstalar esbuild después de copiar todo para asegurar compatibilidad
-RUN rm -rf node_modules/.cache && \
-    npm rebuild esbuild --force || \
-    (npm uninstall esbuild && npm install esbuild)
-
 # Construir la aplicación
 RUN npm run build
 
-# Etapa 2: Producción
-FROM nginx:alpine
+# Etapa 2: Producción (usuario no-root)
+FROM nginxinc/nginx-unprivileged:alpine
 
 # Copiar los archivos construidos desde la etapa de construcción
 COPY --from=builder /app/dist /usr/share/nginx/html
@@ -39,8 +30,8 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Copiar configuración de nginx personalizada
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Exponer puerto 80
-EXPOSE 80
+# Exponer puerto 8080
+EXPOSE 8080
 
 # Comando para iniciar nginx
 CMD ["nginx", "-g", "daemon off;"]
