@@ -297,6 +297,17 @@ router.get("/:id/files", async (req, res) => {
   }
 });
 
+function sendPdfDocument(res, doc) {
+  if (doc.rows.length === 0) {
+    return res.status(404).json({ error: "Documento no encontrado" });
+  }
+  const buffer = doc.rows[0].document;
+  const nombreArchivo = doc.rows[0].nombre_archivo || "contrato.pdf";
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `inline; filename="${nombreArchivo}"`);
+  return res.send(buffer);
+}
+
 // Endpoint para descargar un archivo específico
 router.get("/:id/file/:fileId", async (req, res) => {
   try {
@@ -304,13 +315,7 @@ router.get("/:id/file/:fileId", async (req, res) => {
       "SELECT document, nombre_archivo FROM documentos_contrato WHERE id=$1 AND contract_id=$2",
       [req.params.fileId, req.params.id]
     );
-    if (doc.rows.length === 0)
-      return res.status(404).json({ error: "Documento no encontrado" });
-    const buffer = doc.rows[0].document;
-    const nombreArchivo = doc.rows[0].nombre_archivo || "contrato.pdf";
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="${nombreArchivo}"`);
-    res.send(buffer);
+    return sendPdfDocument(res, doc);
   } catch (err) {
     sendServerError(res, err, "Error al obtener archivo");
   }
@@ -323,13 +328,7 @@ router.get("/:id/file", async (req, res) => {
       "SELECT document, nombre_archivo FROM documentos_contrato WHERE contract_id=$1 ORDER BY id DESC LIMIT 1",
       [req.params.id]
     );
-    if (doc.rows.length === 0)
-      return res.status(404).json({ error: "Documento no encontrado" });
-    const buffer = doc.rows[0].document;
-    const nombreArchivo = doc.rows[0].nombre_archivo || "contrato.pdf";
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="${nombreArchivo}"`);
-    res.send(buffer);
+    return sendPdfDocument(res, doc);
   } catch (err) {
     sendServerError(res, err, "Error al obtener archivo");
   }
