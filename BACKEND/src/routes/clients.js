@@ -3,6 +3,7 @@ const { pool } = require("../db");
 const validate = require("../middleware/validate");
 const { clienteSchema } = require("../validations/clients");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
+const { requireCompanyUser } = require("../utils/routeHelpers");
 const router = express.Router();
 
 router.post("/", validate(clienteSchema), async (req, res) => {
@@ -35,14 +36,8 @@ router.post("/", validate(clienteSchema), async (req, res) => {
   } = req.body;
 
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const empresaId = authUser.empresaId;
 
@@ -105,14 +100,8 @@ router.post("/", validate(clienteSchema), async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const result = await pool.query(
       "SELECT * FROM clientes WHERE empresa_id = $1 ORDER BY id DESC",
@@ -132,14 +121,8 @@ router.get("/", async (req, res) => {
 router.get("/search", async (req, res) => {
   const { name } = req.query;
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const result = await pool.query(
       "SELECT * FROM clientes WHERE nombre ILIKE $1 AND empresa_id = $2 ORDER BY nombre ASC",
@@ -157,14 +140,8 @@ router.get("/search", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const result = await pool.query(
       "SELECT * FROM clientes WHERE id=$1 AND empresa_id = $2",
@@ -214,14 +191,8 @@ router.put("/:id", validate(clienteSchema), async (req, res) => {
   } = req.body;
 
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const result = await pool.query(
       `UPDATE clientes SET 
@@ -285,14 +256,8 @@ router.put("/:id", validate(clienteSchema), async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const result = await pool.query(
       "DELETE FROM clientes WHERE id=$1 AND empresa_id = $2 RETURNING *",

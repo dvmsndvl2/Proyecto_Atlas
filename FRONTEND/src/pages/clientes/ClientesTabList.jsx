@@ -15,7 +15,7 @@ import {
   Box,
 } from "@mui/material";
 import { MaterialReactTable } from "material-react-table";
-import { MRT_Localization_ES } from "material-react-table/locales/es";
+import { COMMON_TABLE_PROPS } from "../../utils/tableConfig";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import EmailIcon from "@mui/icons-material/Email";
@@ -223,89 +223,10 @@ export default function ClientesTabList({ items, onDelete, onLoad, loading = fal
       <MaterialReactTable
         columns={columns}
         data={items}
-        enableColumnResizing={false}
-        enablePagination
-        enableBottomToolbar
-        enableTopToolbar={false}
-        enableDensityToggle={false}
-        enableFullScreenToggle={false}
-        enableGlobalFilter={false}
-        enableColumnFilters={false}
-        enableHiding={false}
-        layoutMode="grid"
-        initialState={{
-          pagination: {
-            pageSize: 10,
-            pageIndex: 0,
-          },
-          density: "comfortable",
-        }}
-        localization={MRT_Localization_ES}
-        muiTablePaperProps={{
-          sx: {
-            width: "100%",
-            maxWidth: "100%",
-            boxShadow: "none",
-            overflow: "hidden",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-            backgroundColor: "#ffffff",
-          },
-        }}
-        muiTableProps={{
-          sx: {
-            width: "100%",
-            minWidth: "100%",
-            tableLayout: "auto",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableContainerProps={{
-          sx: {
-            maxHeight: "600px",
-            width: "100%",
-            overflowX: "auto",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableHeadCellProps={{
-          sx: {
-            backgroundColor: "#CBE3E4",
-            fontWeight: 600,
-            fontSize: "1rem",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableHeadProps={{
-          sx: {
-            width: "100%",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableBodyCellProps={{
-          sx: {
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
-        muiTableBodyProps={{
-          sx: {
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
-          },
-        }}
+        {...COMMON_TABLE_PROPS}
         displayColumnDefOptions={{
           "mrt-row-actions": {
             size: 120,
-          },
-        }}
-        muiTableBodyRowProps={{
-          sx: {
-            "&:nth-of-type(even)": {
-              backgroundColor: "rgba(0, 0, 0, 0.02)",
-            },
-            "&:hover": {
-              backgroundColor: "rgba(27, 117, 118, 0.08)",
-            },
-            transition: "background-color 0.2s ease",
-            fontFamily: '"Poppins", "Arial", "sans-serif"',
           },
         }}
       />

@@ -3,6 +3,7 @@ const { pool } = require("../db");
 const validate = require("../middleware/validate");
 const { createUserSchema, updateUserSchema } = require("../validations/users");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
+const { requireCompanyUser } = require("../utils/routeHelpers");
 
 const router = express.Router();
 
@@ -25,13 +26,8 @@ router.post("/", validate(createUserSchema), async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const result = await pool.query(
       `SELECT DISTINCT u.id, u.nombre_usuario, u.correo, u.created_at 
@@ -54,13 +50,8 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     // Obtener información del usuario y su rol desde empresa_usuarios
     const result = await pool.query(
@@ -109,13 +100,8 @@ router.get("/:id", async (req, res) => {
 router.put("/:id", validate(updateUserSchema), async (req, res) => {
   const { nombre_usuario, contrasena_hash, correo, rol_id } = req.body;
   try {
-    const authUser = getUserFromAuthHeader(req);
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     // Verificar si se está intentando cambiar el rol
     if (rol_id !== undefined) {

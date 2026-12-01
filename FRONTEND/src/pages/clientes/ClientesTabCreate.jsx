@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { handleDiaPagoChange } from "../../utils/clientFormHelpers";
+import {
+  CLIENT_INITIAL_VALUES,
+  handleDiaPagoChange,
+} from "../../utils/clientFormHelpers";
 import {
   Button,
   CardContent,
@@ -27,37 +30,7 @@ export default function ClientesTabCreate({ onSuccess, onLoad }) {
   const [loading, setLoading] = useState(false);
 
   const formik = useFormik({
-    initialValues: {
-      // Información del cliente
-      es_empresa: false,
-      rut: "",
-      nombre: "",
-      nombre_fantasia: "",
-      giro_actividad_economica: "",
-      // Información del representante
-      nombre_representante: "",
-      cargo_representante: "",
-      correo_representante: "",
-      telefono_representante: "",
-      relacion_representante: "",
-      // Información de contacto
-      direccion_calle: "",
-      direccion_numero: "",
-      direccion_ciudad: "",
-      direccion_region: "",
-      sitio_web: "",
-      telefono_corporativo: "",
-      correo: "",
-      telefono: "",
-      direccion: "",
-      // Información financiera
-      metodo_pago: "",
-      dia_pago: "",
-      moneda: "",
-      nombre_banco: "",
-      numero_cuenta: "",
-      titular_cuenta: "",
-    },
+    initialValues: { ...CLIENT_INITIAL_VALUES },
     validationSchema: clienteSchema,
     onSubmit: async (values) => {
       setLoading(true);

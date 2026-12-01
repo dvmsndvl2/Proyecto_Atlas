@@ -6,19 +6,14 @@ const {
   updateEmpresaUsuarioSchema,
 } = require("../validations/empresa_usuarios");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
+const { requireCompanyUser } = require("../utils/routeHelpers");
 
 const router = express.Router();
 
 router.post("/", validate(createEmpresaUsuarioSchema), async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const empresaId = authUser.empresaId;
     let usuarioId;
@@ -73,14 +68,8 @@ router.post("/", validate(createEmpresaUsuarioSchema), async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const authUser = getUserFromAuthHeader(req);
-
-    if (!authUser || !authUser.empresaId) {
-      return res.status(401).json({
-        error: "No autorizado",
-        glosa: "Token inválido o sin empresa asociada",
-      });
-    }
+    const authUser = requireCompanyUser(req, res);
+    if (!authUser) return;
 
     const empresaId = authUser.empresaId;
     const result = await pool.query(
