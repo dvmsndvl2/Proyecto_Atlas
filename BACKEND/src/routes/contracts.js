@@ -45,21 +45,11 @@ router.post("/", upload.array("files", 10), validate(createContractSchema), asyn
 
     const result = contractInsert;
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CONTRATOS_CREAR: creó contrato ${titulo} para cliente ${cliente_id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CONTRATOS_CREAR: creó contrato ${titulo} para cliente ${cliente_id}`);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al crear contrato",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al crear contrato");
   }
 });
 
@@ -87,11 +77,7 @@ router.get("/", async (req, res) => {
     );
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al listar contratos",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al listar contratos");
   }
 });
 
@@ -142,11 +128,7 @@ router.get("/estados", async (req, res) => {
 
     res.json([...porVencerConEstado, ...vencidosConEstado]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener contratos por estado",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener contratos por estado");
   }
 });
 
@@ -172,11 +154,7 @@ router.get("/dashboard", async (req, res) => {
       contratosVencen30Dias: contratos30Dias,
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener estadísticas",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener estadísticas");
   }
 });
 
@@ -190,11 +168,7 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener contrato",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener contrato");
   }
 });
 
@@ -306,11 +280,7 @@ router.put("/:id", upload.array("files", 10), validate(updateContractSchema), as
 
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al actualizar contrato",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al actualizar contrato");
   }
 });
 
@@ -323,11 +293,7 @@ router.get("/:id/files", async (req, res) => {
     );
     res.json(docs.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener archivos",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener archivos");
   }
 });
 
@@ -346,11 +312,7 @@ router.get("/:id/file/:fileId", async (req, res) => {
     res.setHeader("Content-Disposition", `inline; filename="${nombreArchivo}"`);
     res.send(buffer);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener archivo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener archivo");
   }
 });
 
@@ -369,11 +331,7 @@ router.get("/:id/file", async (req, res) => {
     res.setHeader("Content-Disposition", `inline; filename="${nombreArchivo}"`);
     res.send(buffer);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener archivo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener archivo");
   }
 });
 
@@ -431,11 +389,7 @@ router.delete("/:id/file/:fileId", async (req, res) => {
 
     res.json({ deleted: true });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al eliminar archivo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al eliminar archivo");
   }
 });
 
@@ -452,21 +406,11 @@ router.delete("/:id", async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
 
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CONTRATOS_ELIMINAR: eliminó contrato ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CONTRATOS_ELIMINAR: eliminó contrato ID ${req.params.id}`);
 
     res.json({ deleted: true });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al eliminar contrato",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al eliminar contrato");
   }
 });
 
@@ -515,13 +459,7 @@ router.post("/:id/share", async (req, res) => {
       [shareToken, password, contratoId]
     );
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CONTRATOS_COMPARTIR: generó enlace compartido para contrato ID ${contratoId}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CONTRATOS_COMPARTIR: generó enlace compartido para contrato ID ${contratoId}`);
 
     const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
     const shareUrl = `${baseUrl}/contratos/compartido/${shareToken}`;
@@ -532,11 +470,7 @@ router.post("/:id/share", async (req, res) => {
       message: "Enlace compartido generado exitosamente",
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al generar enlace compartido",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al generar enlace compartido");
   }
 });
 
@@ -572,21 +506,11 @@ router.delete("/:id/share", async (req, res) => {
       [contratoId]
     );
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CONTRATOS_COMPARTIR: desactivó enlace compartido para contrato ID ${contratoId}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CONTRATOS_COMPARTIR: desactivó enlace compartido para contrato ID ${contratoId}`);
 
     res.json({ message: "Enlace compartido desactivado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al desactivar enlace compartido",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al desactivar enlace compartido");
   }
 });
 
@@ -627,11 +551,7 @@ router.get("/:id/share", async (req, res) => {
       shareUrl,
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener información de compartir",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener información de compartir");
   }
 });
 

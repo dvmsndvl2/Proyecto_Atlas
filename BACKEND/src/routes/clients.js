@@ -80,21 +80,11 @@ router.post("/", validate(clienteSchema), async (req, res) => {
       ]
     );
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CLIENTES_CREAR: creó cliente ${nombre}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CLIENTES_CREAR: creó cliente ${nombre}`);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al crear cliente",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al crear cliente");
   }
 });
 
@@ -110,11 +100,7 @@ router.get("/", async (req, res) => {
 
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al listar clientes",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al listar clientes");
   }
 });
 
@@ -130,11 +116,7 @@ router.get("/search", async (req, res) => {
     );
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error en búsqueda",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error en búsqueda");
   }
 });
 
@@ -153,11 +135,7 @@ router.get("/:id", async (req, res) => {
 
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener cliente",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener cliente");
   }
 });
 
@@ -236,21 +214,11 @@ router.put("/:id", validate(clienteSchema), async (req, res) => {
     if (result.rows.length === 0)
       return res.status(404).json({ error: "No encontrado" });
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CLIENTES_ACTUALIZAR: actualizó cliente ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CLIENTES_ACTUALIZAR: actualizó cliente ID ${req.params.id}`);
 
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al actualizar cliente",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al actualizar cliente");
   }
 });
 
@@ -267,21 +235,11 @@ router.delete("/:id", async (req, res) => {
     if (result.rows.length === 0)
       return res.status(404).json({ error: "No encontrado" });
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `CLIENTES_ELIMINAR: eliminó cliente ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `CLIENTES_ELIMINAR: eliminó cliente ID ${req.params.id}`);
 
     res.json({ deleted: true });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al eliminar cliente",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al eliminar cliente");
   }
 });
 

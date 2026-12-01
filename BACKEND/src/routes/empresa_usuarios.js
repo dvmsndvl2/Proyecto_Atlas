@@ -48,21 +48,11 @@ router.post("/", validate(createEmpresaUsuarioSchema), async (req, res) => {
       [empresaId, usuarioId, rol_id]
     );
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `EMPRESA_USUARIOS_CREAR: vinculó usuario ${usuarioId} a empresa ${empresaId} con rol ${rol_id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `EMPRESA_USUARIOS_CREAR: vinculó usuario ${usuarioId} a empresa ${empresaId} con rol ${rol_id}`);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al crear vínculo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al crear vínculo");
   }
 });
 
@@ -92,11 +82,7 @@ router.get("/", async (req, res) => {
 
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al listar usuarios",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al listar usuarios");
   }
 });
 
@@ -110,11 +96,7 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener vínculo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener vínculo");
   }
 });
 
@@ -129,21 +111,11 @@ router.put("/:id", validate(updateEmpresaUsuarioSchema), async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
 
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `EMPRESA_USUARIOS_ACTUALIZAR: actualizó vínculo ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `EMPRESA_USUARIOS_ACTUALIZAR: actualizó vínculo ID ${req.params.id}`);
 
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al actualizar vínculo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al actualizar vínculo");
   }
 });
 
@@ -157,21 +129,11 @@ router.delete("/:id", async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
 
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `EMPRESA_USUARIOS_ELIMINAR: eliminó vínculo ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `EMPRESA_USUARIOS_ELIMINAR: eliminó vínculo ID ${req.params.id}`);
 
     res.json({ deleted: true });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al eliminar vínculo",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al eliminar vínculo");
   }
 });
 

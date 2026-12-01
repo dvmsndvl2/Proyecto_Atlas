@@ -16,11 +16,7 @@ router.post("/", validate(createUserSchema), async (req, res) => {
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al crear usuario",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al crear usuario");
   }
 });
 
@@ -40,11 +36,7 @@ router.get("/", async (req, res) => {
 
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al listar usuarios",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al listar usuarios");
   }
 });
 
@@ -89,11 +81,7 @@ router.get("/:id", async (req, res) => {
     
     res.json(usuario);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al obtener usuario",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al obtener usuario");
   }
 });
 
@@ -197,21 +185,11 @@ router.put("/:id", validate(updateUserSchema), async (req, res) => {
       [req.params.id, authUser.empresaId]
     );
 
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `USUARIOS_ACTUALIZAR: actualizó usuario ID ${req.params.id}${rol_id !== undefined ? ` y rol a ${rol_id}` : ""}`,
-      ]
-    );
+    await logAudit(pool, authUser, `USUARIOS_ACTUALIZAR: actualizó usuario ID ${req.params.id}${rol_id !== undefined ? ` y rol a ${rol_id}` : ""}`);
 
     res.json(usuarioResult.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al actualizar usuario",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al actualizar usuario");
   }
 });
 
@@ -225,21 +203,11 @@ router.delete("/:id", async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
 
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `USUARIOS_ELIMINAR: eliminó usuario ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `USUARIOS_ELIMINAR: eliminó usuario ID ${req.params.id}`);
 
     res.json({ deleted: true });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      error: "Error al eliminar usuario",
-      glosa: err.message || err.toString(),
-    });
+    sendServerError(res, err, "Error al eliminar usuario");
   }
 });
 

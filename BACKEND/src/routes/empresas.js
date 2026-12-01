@@ -7,6 +7,7 @@ const {
   updateEmpresaSchema,
 } = require("../validations/empresas");
 const { getUserFromAuthHeader } = require("../utils/authHelper");
+const { logAudit, sendServerError } = require("../utils/routeHelpers");
 
 const router = express.Router();
 
@@ -94,13 +95,7 @@ router.post("/", async (req, res) => {
       );
 
       const authUser = getUserFromAuthHeader(req);
-      await pool.query(
-        "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-        [
-          authUser?.nombreUsuario || null,
-          `EMPRESAS_CREAR: creó empresa ${nombre}`,
-        ]
-      );
+      await logAudit(pool, authUser, `EMPRESAS_CREAR: creó empresa ${nombre}`);
 
       res.status(201).json(result.rows[0]);
     } catch (err) {
@@ -160,13 +155,7 @@ router.put("/:id", validate(updateEmpresaSchema), async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
 
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `EMPRESAS_ACTUALIZAR: actualizó empresa ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `EMPRESAS_ACTUALIZAR: actualizó empresa ID ${req.params.id}`);
 
     res.json(result.rows[0]);
   } catch (err) {
@@ -190,13 +179,7 @@ router.delete("/:id", async (req, res) => {
       return res.status(404).json({ error: "No encontrado" });
 
     const authUser = getUserFromAuthHeader(req);
-    await pool.query(
-      "INSERT INTO auditoria (usuario_id, accion) VALUES ($1, $2)",
-      [
-        authUser?.nombreUsuario || null,
-        `EMPRESAS_ELIMINAR: eliminó empresa ID ${req.params.id}`,
-      ]
-    );
+    await logAudit(pool, authUser, `EMPRESAS_ELIMINAR: eliminó empresa ID ${req.params.id}`);
 
     res.json({ deleted: true });
   } catch (err) {
