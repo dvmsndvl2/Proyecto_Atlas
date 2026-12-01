@@ -77,48 +77,57 @@ router.post("/:token/verify", async (req, res) => {
 });
 
 // Endpoint público para listar archivos del contrato compartido (requiere verificación previa)
+async function verifySharedContract(token, password, res) {
+  if (!password) {
+    res.status(400).json({
+      error: "Contraseña requerida",
+      glosa: "Debe proporcionar una contraseña como query parameter",
+    });
+    return null;
+  }
+
+  const contratoCheck = await pool.query(
+    `SELECT c.id, c.share_password_hash, c.share_enabled
+     FROM contratos c
+     WHERE c.share_token = $1`,
+    [token]
+  );
+
+  if (contratoCheck.rows.length === 0) {
+    res.status(404).json({
+      error: "Contrato no encontrado",
+      glosa: "El enlace compartido no es válido",
+    });
+    return null;
+  }
+
+  const contrato = contratoCheck.rows[0];
+  if (!contrato.share_enabled) {
+    res.status(403).json({
+      error: "Enlace desactivado",
+      glosa: "Este enlace compartido ha sido desactivado",
+    });
+    return null;
+  }
+
+  if (contrato.share_password_hash !== password) {
+    res.status(401).json({
+      error: "Contraseña incorrecta",
+      glosa: "La contraseña proporcionada no es correcta",
+    });
+    return null;
+  }
+
+  return contrato;
+}
+
 router.get("/:token/files", async (req, res) => {
   try {
     const { token } = req.params;
     const { password } = req.query;
 
-    if (!password) {
-      return res.status(400).json({
-        error: "Contraseña requerida",
-        glosa: "Debe proporcionar una contraseña como query parameter",
-      });
-    }
-
-    // Verificar token y contraseña
-    const contratoCheck = await pool.query(
-      `SELECT c.id, c.share_password_hash, c.share_enabled
-       FROM contratos c
-       WHERE c.share_token = $1`,
-      [token]
-    );
-
-    if (contratoCheck.rows.length === 0) {
-      return res.status(404).json({
-        error: "Contrato no encontrado",
-        glosa: "El enlace compartido no es válido",
-      });
-    }
-
-    const contrato = contratoCheck.rows[0];
-
-    if (!contrato.share_enabled) {
-      return res.status(403).json({
-        error: "Enlace desactivado",
-        glosa: "Este enlace compartido ha sido desactivado",
-      });
-    }
-
-    if (contrato.share_password_hash !== password) {
-      return res.status(401).json({
-        error: "Contraseña incorrecta",
-        glosa: "La contraseña proporcionada no es correcta",
-      });
-    }
+    const contrato = await verifySharedContract(token, password, res);
+    if (!contrato) return;
 
     // Obtener archivos del contrato
     const docs = await pool.query(
@@ -142,43 +151,8 @@ router.get("/:token/file/:fileId", async (req, res) => {
     const { token, fileId } = req.params;
     const { password } = req.query;
 
-    if (!password) {
-      return res.status(400).json({
-        error: "Contraseña requerida",
-        glosa: "Debe proporcionar una contraseña como query parameter",
-      });
-    }
-
-    // Verificar token y contraseña
-    const contratoCheck = await pool.query(
-      `SELECT c.id, c.share_password_hash, c.share_enabled
-       FROM contratos c
-       WHERE c.share_token = $1`,
-      [token]
-    );
-
-    if (contratoCheck.rows.length === 0) {
-      return res.status(404).json({
-        error: "Contrato no encontrado",
-        glosa: "El enlace compartido no es válido",
-      });
-    }
-
-    const contrato = contratoCheck.rows[0];
-
-    if (!contrato.share_enabled) {
-      return res.status(403).json({
-        error: "Enlace desactivado",
-        glosa: "Este enlace compartido ha sido desactivado",
-      });
-    }
-
-    if (contrato.share_password_hash !== password) {
-      return res.status(401).json({
-        error: "Contraseña incorrecta",
-        glosa: "La contraseña proporcionada no es correcta",
-      });
-    }
+    const contrato = await verifySharedContract(token, password, res);
+    if (!contrato) return;
 
     // Verificar que el archivo pertenece al contrato
     const doc = await pool.query(

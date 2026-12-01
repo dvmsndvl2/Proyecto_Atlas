@@ -26,6 +26,67 @@ import InboxIcon from "@mui/icons-material/Inbox";
 import { useAuth } from "../hooks/useAuth";
 import { api } from "../lib/api";
 
+function EmptyContractsCard({ icon, title, description }) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100%",
+        py: 6,
+      }}
+    >
+      <Paper
+        elevation={0}
+        sx={{
+          p: 4,
+          borderRadius: 3,
+          border: "2px dashed",
+          borderColor: "divider",
+          backgroundColor: "rgba(0, 0, 0, 0.02)",
+          maxWidth: 400,
+          width: "100%",
+        }}
+      >
+        <Stack spacing={3} alignItems="center" justifyContent="center">
+          <Box
+            sx={{
+              p: 2,
+              borderRadius: "50%",
+              backgroundColor: "rgba(0, 0, 0, 0.04)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {icon}
+          </Box>
+          <Box sx={{ textAlign: "center" }}>
+            <Typography
+              variant="h6"
+              color="text.primary"
+              gutterBottom
+              sx={{ fontWeight: 500 }}
+            >
+              {title}
+            </Typography>
+            <Divider sx={{ my: 2 }} />
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ lineHeight: 1.6 }}
+            >
+              {description}
+            </Typography>
+          </Box>
+        </Stack>
+      </Paper>
+    </Box>
+  );
+}
+
 export default function Home() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -323,73 +384,19 @@ export default function Home() {
           >
             <Stack spacing={1}>
               {tabValue === 0 && contratosProximosAVencer.length === 0 && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    height: "100%",
-                    py: 6,
-                  }}
-                >
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: 4,
-                      borderRadius: 3,
-                      border: "2px dashed",
-                      borderColor: "divider",
-                      backgroundColor: "rgba(0, 0, 0, 0.02)",
-                      maxWidth: 400,
-                      width: "100%",
-                    }}
-                  >
-                    <Stack
-                      spacing={3}
-                      alignItems="center"
-                      justifyContent="center"
-                    >
-                      <Box
-                        sx={{
-                          p: 2,
-                          borderRadius: "50%",
-                          backgroundColor: "rgba(0, 0, 0, 0.04)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <DescriptionIcon
-                          sx={{
-                            fontSize: 56,
-                            color: "text.secondary",
-                            opacity: 0.6,
-                          }}
-                        />
-                      </Box>
-                      <Box sx={{ textAlign: "center" }}>
-                        <Typography
-                          variant="h6"
-                          color="text.primary"
-                          gutterBottom
-                          sx={{ fontWeight: 500 }}
-                        >
-                          No hay contratos próximos a vencer
-                        </Typography>
-                        <Divider sx={{ my: 2 }} />
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{ lineHeight: 1.6 }}
-                        >
-                          Actualmente no existen contratos que estén próximos a
-                          vencer en los próximos días.
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Paper>
-                </Box>
+                <EmptyContractsCard
+                  icon={
+                    <DescriptionIcon
+                      sx={{
+                        fontSize: 56,
+                        color: "text.secondary",
+                        opacity: 0.6,
+                      }}
+                    />
+                  }
+                  title="No hay contratos próximos a vencer"
+                  description="Actualmente no existen contratos que estén próximos a vencer en los próximos días."
+                />
               )}
               {tabValue === 0 &&
                 contratosProximosAVencer.length > 0 &&
@@ -409,73 +416,19 @@ export default function Home() {
                   </Alert>
                 ))}
               {tabValue === 1 && contratosVencidos.length === 0 && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    height: "100%",
-                    py: 6,
-                  }}
-                >
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: 4,
-                      borderRadius: 3,
-                      border: "2px dashed",
-                      borderColor: "divider",
-                      backgroundColor: "rgba(0, 0, 0, 0.02)",
-                      maxWidth: 400,
-                      width: "100%",
-                    }}
-                  >
-                    <Stack
-                      spacing={3}
-                      alignItems="center"
-                      justifyContent="center"
-                    >
-                      <Box
-                        sx={{
-                          p: 2,
-                          borderRadius: "50%",
-                          backgroundColor: "rgba(0, 0, 0, 0.04)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <InboxIcon
-                          sx={{
-                            fontSize: 56,
-                            color: "text.secondary",
-                            opacity: 0.6,
-                          }}
-                        />
-                      </Box>
-                      <Box sx={{ textAlign: "center" }}>
-                        <Typography
-                          variant="h6"
-                          color="text.primary"
-                          gutterBottom
-                          sx={{ fontWeight: 500 }}
-                        >
-                          No hay contratos vencidos
-                        </Typography>
-                        <Divider sx={{ my: 2 }} />
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{ lineHeight: 1.6 }}
-                        >
-                          Actualmente no existen contratos que hayan vencido.
-                          Todos los contratos están al día.
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Paper>
-                </Box>
+                <EmptyContractsCard
+                  icon={
+                    <InboxIcon
+                      sx={{
+                        fontSize: 56,
+                        color: "text.secondary",
+                        opacity: 0.6,
+                      }}
+                    />
+                  }
+                  title="No hay contratos vencidos"
+                  description="Actualmente no existen contratos que hayan vencido. Todos los contratos están al día."
+                />
               )}
               {tabValue === 1 &&
                 contratosVencidos.length > 0 &&
