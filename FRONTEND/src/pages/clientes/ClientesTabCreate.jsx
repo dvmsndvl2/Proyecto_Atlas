@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { handleDiaPagoChange } from "../../utils/clientFormHelpers";
 import {
   Button,
   CardContent,
@@ -434,12 +435,7 @@ export default function ClientesTabCreate({ onSuccess, onLoad }) {
               type="number"
               inputProps={{ min: 1, max: 31 }}
               value={formik.values.dia_pago}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value === "" || (Number.parseInt(value, 10) >= 1 && Number.parseInt(value, 10) <= 31)) {
-                  formik.handleChange(e);
-                }
-              }}
+              onChange={(e) => handleDiaPagoChange(e, formik.handleChange)}
               onBlur={formik.handleBlur}
               error={formik.touched.dia_pago && Boolean(formik.errors.dia_pago)}
               helperText={formik.touched.dia_pago && formik.errors.dia_pago}

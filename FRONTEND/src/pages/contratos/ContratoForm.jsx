@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import {
+  shareContract,
+  disableContractShare,
+  copyShareLink,
+} from "../../utils/contractShareHelpers";
+import {
   Button,
   Card,
   CardContent,
@@ -296,56 +301,26 @@ export default function ContratoForm() {
     }, 300);
   }, []);
 
-  const handleShare = async () => {
-    if (role !== "administrador") {
-      toast.error("No tienes permisos para compartir contratos");
-      return;
-    }
-    if (!sharePassword || sharePassword.length < 4) {
-      toast.error("La contraseña debe tener al menos 4 caracteres");
-      return;
-    }
-    try {
-      setLoading(true);
-      const { data } = await api.post(`/contratos/${id}/share`, {
-        password: sharePassword,
-      });
-      setShareUrl(data.shareUrl);
-      setShareInfo({ shareEnabled: true, shareUrl: data.shareUrl });
-      toast.success("Enlace compartido generado exitosamente");
-    } catch (error) {
-      toast.error(
-        error.response?.data?.glosa || "Error al generar enlace compartido"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleShare = () =>
+    shareContract({
+      id,
+      role,
+      sharePassword,
+      setLoading,
+      setShareUrl,
+      setShareInfo,
+    });
 
-  const handleDisableShare = async () => {
-    if (role !== "administrador") {
-      toast.error("No tienes permisos para desactivar enlaces compartidos");
-      return;
-    }
-    if (!window.confirm("¿Estás seguro de desactivar el enlace compartido?"))
-      return;
-    try {
-      setLoading(true);
-      await api.delete(`/contratos/${id}/share`);
-      setShareUrl("");
-      setShareInfo({ shareEnabled: false, shareUrl: null });
-      toast.success("Enlace compartido desactivado");
-    } catch {
-      toast.error("Error al desactivar enlace compartido");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleDisableShare = () =>
+    disableContractShare({
+      id,
+      role,
+      setLoading,
+      setShareUrl,
+      setShareInfo,
+    });
 
-  const handleCopyLink = () => {
-    void navigator.clipboard.writeText(shareUrl);
-    toast.success("Enlace copiado al portapapeles");
-  };
+  const handleCopyLink = () => copyShareLink(shareUrl);
 
   const visibleExistingFiles = existingFiles.filter(
     (file) => !filesToDelete.includes(file.id)
