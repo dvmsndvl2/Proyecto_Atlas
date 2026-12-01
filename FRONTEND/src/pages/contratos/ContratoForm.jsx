@@ -3,7 +3,10 @@ import {
   shareContract,
   disableContractShare,
   copyShareLink,
+  readFileAsPreview,
 } from "../../utils/contractShareHelpers";
+import PdfPreviewDialog from "../../components/contratos/PdfPreviewDialog";
+import ShareUrlBox from "../../components/contratos/ShareUrlBox";
 import {
   Button,
   Card,
@@ -275,22 +278,15 @@ export default function ContratoForm() {
     [id]
   );
 
-  const previewNewFile = useCallback((file) => {
-    try {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreviewUrl(e.target.result);
-        setPreviewFileName(file.name);
-        setPreviewOpen(true);
-      };
-      reader.onerror = () => {
-        toast.error("Error al leer el archivo");
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      toast.error("Error al previsualizar el archivo");
-    }
-  }, []);
+  const previewNewFile = useCallback(
+    (file) =>
+      readFileAsPreview(file, {
+        setPreviewUrl,
+        setPreviewFileName,
+        setPreviewOpen,
+      }),
+    []
+  );
 
   const handleClosePreview = useCallback(() => {
     setPreviewOpen(false);
@@ -717,50 +713,12 @@ export default function ContratoForm() {
             </Box>
 
             {/* Modal de previsualización */}
-            <Dialog
+            <PdfPreviewDialog
               open={previewOpen}
               onClose={handleClosePreview}
-              maxWidth="lg"
-              fullWidth
-              PaperProps={{
-                sx: {
-                  height: "90vh",
-                  maxHeight: "90vh",
-                },
-              }}
-            >
-              <DialogTitle>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Typography variant="h6">{previewFileName}</Typography>
-                  <IconButton onClick={handleClosePreview} size="small">
-                    <CloseIcon />
-                  </IconButton>
-                </Stack>
-              </DialogTitle>
-              <DialogContent dividers sx={{ p: 0, height: "100%" }}>
-                {previewUrl && (
-                  <iframe
-                    src={previewUrl}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      border: "none",
-                      minHeight: "70vh",
-                    }}
-                    title="Vista previa del PDF"
-                  />
-                )}
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={handleClosePreview} variant="contained">
-                  Cerrar
-                </Button>
-              </DialogActions>
-            </Dialog>
+              fileName={previewFileName}
+              previewUrl={previewUrl}
+            />
             <Stack
               direction="row"
               spacing={2}
@@ -857,51 +815,7 @@ export default function ContratoForm() {
                         El contrato ya está compartido. Puedes copiar el enlace
                         o desactivarlo.
                       </Typography>
-                      <Box
-                        sx={{
-                          p: 2,
-                          bgcolor: "grey.100",
-                          borderRadius: 1,
-                          border: "1px solid",
-                          borderColor: "grey.300",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          display="block"
-                          sx={{ mb: 1 }}
-                        >
-                          Enlace compartido:
-                        </Typography>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              flex: 1,
-                              wordBreak: "break-all",
-                              fontFamily: "monospace",
-                              fontSize: "0.875rem",
-                            }}
-                          >
-                            {shareUrl}
-                          </Typography>
-                          <IconButton
-                            size="small"
-                            onClick={handleCopyLink}
-                            color="primary"
-                          >
-                            <ContentCopyIcon fontSize="small" />
-                          </IconButton>
-                        </Stack>
-                      </Box>
-                      <Box className="bg-orange-100 p-5 rounded-md">
-                        <Typography variant="body2" className="text-orange-800">
-                          <WarningIcon className="text-orange-800" /> Recuerda
-                          compartir la contraseña junto con el enlace. Sin la
-                          contraseña, no se podrá acceder al contrato.
-                        </Typography>
-                      </Box>
+                      <ShareUrlBox shareUrl={shareUrl} onCopy={handleCopyLink} />
                     </>
                   )}
                 </Stack>

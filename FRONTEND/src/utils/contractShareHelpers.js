@@ -74,3 +74,26 @@ export function copyShareLink(shareUrl) {
   void navigator.clipboard.writeText(shareUrl);
   toast.success("Enlace copiado al portapapeles");
 }
+
+/**
+ * Lee un archivo local como DataURL para previsualizarlo en el modal PDF.
+ */
+export function readFileAsPreview(
+  file,
+  { setPreviewUrl, setPreviewFileName, setPreviewOpen }
+) {
+  try {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setPreviewUrl(e.target.result);
+      setPreviewFileName(file.name);
+      setPreviewOpen(true);
+    };
+    reader.onerror = () => {
+      toast.error("Error al leer el archivo");
+    };
+    reader.readAsDataURL(file);
+  } catch {
+    toast.error("Error al previsualizar el archivo");
+  }
+}

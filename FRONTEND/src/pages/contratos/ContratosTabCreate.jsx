@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { readFileAsPreview } from "../../utils/contractShareHelpers";
+import PdfPreviewDialog from "../../components/contratos/PdfPreviewDialog";
 import {
   Button,
   CardContent,
@@ -106,22 +108,15 @@ export default function ContratosTabCreate({ onSuccess, onLoad }) {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
-  const previewNewFile = useCallback((file) => {
-    try {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreviewUrl(e.target.result);
-        setPreviewFileName(file.name);
-        setPreviewOpen(true);
-      };
-      reader.onerror = () => {
-        toast.error("Error al leer el archivo");
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      toast.error("Error al previsualizar el archivo");
-    }
-  }, []);
+  const previewNewFile = useCallback(
+    (file) =>
+      readFileAsPreview(file, {
+        setPreviewUrl,
+        setPreviewFileName,
+        setPreviewOpen,
+      }),
+    []
+  );
 
   const handleClosePreview = useCallback(() => {
     setPreviewOpen(false);
@@ -358,46 +353,12 @@ export default function ContratosTabCreate({ onSuccess, onLoad }) {
         </Box>
         
         {/* Modal de previsualización */}
-        <Dialog
+        <PdfPreviewDialog
           open={previewOpen}
           onClose={handleClosePreview}
-          maxWidth="lg"
-          fullWidth
-          PaperProps={{
-            sx: {
-              height: "90vh",
-              maxHeight: "90vh",
-            },
-          }}
-        >
-          <DialogTitle>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography variant="h6">{previewFileName}</Typography>
-              <IconButton onClick={handleClosePreview} size="small">
-                <CloseIcon />
-              </IconButton>
-            </Stack>
-          </DialogTitle>
-          <DialogContent dividers sx={{ p: 0, height: "100%" }}>
-            {previewUrl && (
-              <iframe
-                src={previewUrl}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  border: "none",
-                  minHeight: "70vh",
-                }}
-                title="Vista previa del PDF"
-              />
-            )}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClosePreview} variant="contained">
-              Cerrar
-            </Button>
-          </DialogActions>
-        </Dialog>
+          fileName={previewFileName}
+          previewUrl={previewUrl}
+        />
         <Stack direction="row" spacing={2} justifyContent="flex-end">
           <Button
             variant="contained"
